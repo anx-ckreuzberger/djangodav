@@ -89,7 +89,7 @@ Basic Authentication on Windows
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Be careful when using Basic Authentication on Windows, as it is not enabled by default (for non SSL sites). You can
-either set ``BasicAuthLevel`` to ``2`` in the `Windows Registry <http://www.windowspage.de/tipps/022703.html>`_ , or
+either set the registry parameter ``BasicAuthLevel`` to ``2`` in ``HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\WebClient\Parameters`` - see `this help article <http://www.windowspage.de/tipps/022703.html>`_ - or
 just make sure your site uses SSL and has a valid SSL certificate.
 
 
@@ -219,7 +219,7 @@ This example is a bit more complex, as it requires two Django models and some ha
 
         root = "/path/to/folder"
 
-        def write(self, request, temp_file=None):
+        def write(self, request, temp_file=None, range_start=None):
             size = len(request.body)
 
             # calculate a hashsum of the request (ToDo: probably need to replace this with SHA1 or such, and maybe add a salt)
@@ -283,3 +283,16 @@ This example is a bit more complex, as it requires two Django models and some ha
         (r'^dbdav(?P<path>.*)$', DavView.as_view(resource_class=MyFSDavResource, lock_class=DummyLock,
          acl_class=FullAcl)),
     )
+
+
+Settings
+--------
+
+The following Django settings are available:
+
+- `DJANGODAV_X_REDIRECT` (Boolean, Default: False) - enable `X-Accel-Redirect` feature for nginx
+- `DJANGODAV_X_REDIRECT_PREFIX` (String, Default: '') - base path used when `X-Accel-Redirect` is used
+- `DJANGODAV_ENABLE_HTTP_X_FILE_NAME` (Boolean, Default: False) - allow temp-file uploads via the webserver (uses the `X-File-Name` header)
+
+For the nginx/webserver related features, please take a look at nginx configuration in the `DjangoDav example repo <https://github.com/anx-ckreuzberger/djangodav-example-app>`_, e.g.: https://github.com/anx-ckreuzberger/djangodav-example-app/blob/master/docker/nginx/django.conf
+
